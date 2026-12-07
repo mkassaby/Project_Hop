@@ -1,65 +1,63 @@
+# HOP!
 
-# Jeu HOP!
+Climb out of the volcano before the lava catches you. HOP! is a vertical platformer in Java Swing: jump from rock to rock, grab power-ups, and get your name on the leaderboard.
 
-Un jeu de plateforme vertical où le joueur doit sauter de plateforme en plateforme pour survivre.
+It follows a university assignment brief ([`rules.txt`](rules.txt), in French), and adds two themes, sound, power-ups and a SQLite leaderboard.
 
-## Classes Principales
+## How to play
 
-### Hop
-- Classe principale qui gère le jeu
-- Contrôle le flux du jeu, les scores et les transitions entre les écrans
-- Gère deux thèmes différents: Star Wars et Japon
+| Key | Action |
+|---|---|
+| ← → | Move left and right |
+| ↑ | Jump |
 
-### Axel
-- Représente le personnage jouable
-- Gère les mouvements (sauts, déplacements latéraux)
-- Implémente la physique du jeu (gravité, collisions)
-- Gère les power-ups (double saut, boost de vitesse)
+- Rock blocks are one-way. You pass up through them while rising, and land on the top face of the first block you meet when falling.
+- The lava keeps rising, so the screen scrolls down and the game gets harder over time. You lose when you touch the bottom of the screen, by falling or by being caught.
+- Power-ups last 10 seconds: **double jump** or **speed boost**.
+- Pick a theme from the main menu: **Star Wars** (Baby Yoda) or **Japan** (a ninja). Each has its own images, sounds and music.
 
-### Field (Terrain)
-- Représente le terrain de jeu
-- Génère et gère les plateformes
-- Contrôle le défilement vertical
-- Gère l'apparition des power-ups
+## How it fits together
 
-### Block
-- Représente une plateforme simple
-- Contient les coordonnées et dimensions
+```mermaid
+flowchart LR
+    M["MainMenu<br/>pick a theme"] --> S["Start<br/>enter a username"] --> G["GamePanel<br/>draws and updates the game"]
+    G --> F["Field<br/>blocks, scrolling, power-up spawns"]
+    G --> A["Axel<br/>jump, gravity, collisions"]
+    G --> P["PowerUp<br/>double jump or speed boost"]
+    G -->|"touch the bottom"| O["GameOverScreen<br/>score + replay"]
+    O -->|"score saved"| L[("results.db<br/>SQLite, top 5")]
+    M -->|"scores"| L
+```
 
-### GamePanel
-- Gère l'affichage du jeu
-- Contrôle les images et les sons
-- Affiche le score et les power-ups actifs
-- Gère les entrées clavier
+Per the assignment, the game state updates every 40 ms (25 ticks per second).
 
-### MainMenu
-- Interface du menu principal
-- Permet de choisir le thème
-- Affiche le tableau des scores
-- Gère la musique du menu
+## Run it
 
-### GameOverScreen
-- Écran de fin de partie
-- Affiche le score final
-- Permet de rejouer
-- Animations et sons spécifiques selon le thème
+You need Java 21 or later. The compiled classes and the two libraries (SQLite JDBC and SLF4J) are in the repo, so from the repo root:
 
-### Leaderboard
-- Affiche les meilleurs scores
-- Utilise une base de données SQLite
+```bash
+./run.sh
+```
 
-### PowerUp
-- Représente les bonus du jeu
-- Deux types: Double saut et Boost de vitesse
-- Effets temporaires (10 secondes)
+To rebuild from source:
 
-## Thèmes
-Le jeu propose deux thèmes:
-- Star Wars (Baby Yoda comme personnage)
-- Japon (Ninja comme personnage)
+```bash
+javac -cp "sqlite-jdbc-3.44.1.0.jar:slf4j-api-1.7.36.jar" *.java
+./run.sh
+```
 
-Chaque thème a ses propres:
-- Images
-- Sons
-- Musiques
-- Effets visuels
+The leaderboard reads and writes `results.db` in the folder you run from. The code doesn't create the `scores` table, so keep the committed `results.db` (columns `name` and `score`).
+
+## What's in the repo
+
+| Path | What it is |
+|---|---|
+| `Hop.java` | Entry point (`main`). Owns the game flow, scores and screen changes |
+| `MainMenu.java`, `Start.java`, `GameOverScreen.java`, `Leaderboard.java` | The screens |
+| `GamePanel.java` | Rendering, sound, keyboard input and the score display |
+| `Field.java`, `Block.java` | The volcano and its rock blocks |
+| `Axel.java` | The player. `Axel2.java` is a second-player prototype whose controls are commented out |
+| `PowerUp.java`, `Theme.java` | Power-ups and the two themes |
+| `media/` | Images, sounds and music |
+| `hop.jar` | An older build whose entry point is `JJump`. Use `run.sh` instead |
+| `README.fr.md` | The original French notes on each class |
